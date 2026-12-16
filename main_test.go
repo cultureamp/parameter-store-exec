@@ -1,6 +1,7 @@
 package main
 
 import (
+	"os"
 	"testing"
 
 	"github.com/stretchr/testify/assert"
@@ -21,6 +22,20 @@ func TestParamToEnv(t *testing.T) {
 	} {
 		assert.Equal(t, expected, paramToEnv(name, "/a/b"))
 	}
+}
+
+func TestAppendParameterEnv(t *testing.T) {
+	t.Setenv("PARAMETER_STORE_EXEC_TEST_EXISTING", "")
+	t.Setenv("PARAMETER_STORE_EXEC_TEST_NEW", "")
+	require.NoError(t, os.Unsetenv("PARAMETER_STORE_EXEC_TEST_NEW"))
+
+	env := appendParameterEnv(os.Environ(), "/test", map[string]string{
+		"/test/parameter-store-exec-test-existing": "do not replace",
+		"/test/parameter-store-exec-test-new":      "example",
+	})
+	assert.Contains(t, env, "PARAMETER_STORE_EXEC_TEST_EXISTING=")
+	assert.NotContains(t, env, "PARAMETER_STORE_EXEC_TEST_EXISTING=do not replace")
+	assert.Contains(t, env, "PARAMETER_STORE_EXEC_TEST_NEW=example")
 }
 
 func TestArgvForExec(t *testing.T) {
