@@ -46,6 +46,7 @@ jobs:
           cache: true
           cache-dependency-path: go.sum
 
-      - name: Test code
+      - name: Test code and report coverage
         run: |
-          make test
+          go test -coverprofile="$RUNNER_TEMP/coverage.out" ./...
+          go tool cover -func="$RUNNER_TEMP/coverage.out"

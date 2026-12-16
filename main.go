@@ -70,15 +70,7 @@ func run() error {
 			return err
 		}
 
-		for name, v := range params {
-			envKey := paramToEnv(name, path)
-			if _, present := os.LookupEnv(envKey); present {
-				log.Printf("%s => %s already set", name, envKey) //nolint:gosec // G706: name/envKey are SSM parameter names from an operator-controlled AWS account, not untrusted user input
-			} else {
-				environ = append(environ, envKey+"="+v)
-				log.Printf("%s => %s", name, envKey) //nolint:gosec // G706: name/envKey are SSM parameter names from an operator-controlled AWS account, not untrusted user input
-			}
-		}
+		environ = appendParameterEnv(environ, path, params)
 	} else {
 		log.Println(pathEnv, "not set")
 	}
@@ -89,6 +81,20 @@ func run() error {
 	}
 
 	return nil
+}
+
+func appendParameterEnv(environ []string, path string, params map[string]string) []string {
+	for name, v := range params {
+		envKey := paramToEnv(name, path)
+		if _, present := os.LookupEnv(envKey); present {
+			log.Printf("%s => %s already set", name, envKey) //nolint:gosec // G706: name/envKey are SSM parameter names from an operator-controlled AWS account, not untrusted user input
+		} else {
+			environ = append(environ, envKey+"="+v)
+			log.Printf("%s => %s", name, envKey) //nolint:gosec // G706: name/envKey are SSM parameter names from an operator-controlled AWS account, not untrusted user input
+		}
+	}
+
+	return environ
 }
 
 // argvForExec takes the os.Args from parameter-store-exec,
