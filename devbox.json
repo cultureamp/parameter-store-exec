@@ -2,9 +2,19 @@
   "$schema": "https://raw.githubusercontent.com/jetify-com/devbox/0.18.0/.schema/devbox.schema.json",
   "packages": [
     "go@1.26.4",
-    "golangci-lint@2.12.2"
+    "golangci-lint@2.12.2",
+    "pre-commit@4.5.1",
+    "trufflehog@3.95.9"
   ],
   "env": {
     "CGO_ENABLED": "0"
+  },
+  "shell": {
+    "init_hook": [
+      "pre-commit install --hook-type pre-commit --hook-type pre-push"
+    ],
+    "scripts": {
+      "verify": "pre-commit run --all-files"
+    }
   }
 }
